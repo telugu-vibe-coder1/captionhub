@@ -1,0 +1,128 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+model User {
+  id            String    @id
+  name          String
+  email         String    @unique
+  emailVerified Boolean   @default(false)
+  image         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  sessions      Session[]
+  accounts      Account[]
+  projects      Project[]
+  creditBalance Int @default(10)
+  creditOrders CreditOrder[]
+}
+model CreditOrder {
+  id String @id
+  userId String
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  providerOrderId String @unique
+  paymentId String? @unique
+  pack String
+  mode String @default("unknown")
+  amount Int
+  credits Int
+  paidAt DateTime?
+  createdAt DateTime @default(now())
+  @@index([userId, createdAt])
+}
+model Session {
+  id        String   @id
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId])
+}
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+  @@index([userId])
+}
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  @@index([identifier])
+}
+model Project {
+  id         String   @id @default(uuid())
+  title      String
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  mediaKey   String?  @unique
+  storagePrefix String?
+  expiresAt DateTime?
+  purgeStartedAt DateTime?
+  width      Int      @default(1920)
+  height     Int      @default(1080)
+  fps        Float    @default(30)
+  durationMs Int      @default(0)
+  document   Json
+  revision   Int      @default(0)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  jobs       Job[]
+  assets     ProjectAsset[]
+  @@index([userId, updatedAt])
+  @@index([expiresAt, purgeStartedAt])
+}
+model ProjectAsset {
+  id         String   @id @default(uuid())
+  kind       String
+  name       String
+  key        String   @unique
+  durationMs Int
+  createdAt  DateTime @default(now())
+  projectId  String
+  project    Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  @@index([projectId, kind])
+}
+model Job {
+  id        String    @id @default(uuid())
+  type      String
+  state     String    @default("queued")
+  input     Json
+  result    Json?
+  error     String?
+  attempt   Int      @default(0)
+  creditCost Int @default(0)
+  creditRefunded Boolean @default(false)
+  leaseToken String?
+  leaseUntil DateTime?
+  dispatchAfter DateTime?
+  projectId String
+  project   Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  @@index([state, createdAt])
+  @@index([state, dispatchAfter])
+  @@index([projectId, createdAt])
+}
+

@@ -1,0 +1,23 @@
+# local test material never goes in the repo
+tests/clips/
+tests/out/
+.captainhub/
+# build and install output
+node_modules/
+scripts/vision-matte/.build/
+.remotion/
+template/.remotion/
+template/build/
+*.captioned.mp4
+.DS_Store
+__pycache__/
+*.pyc
+scripts/vision-subject/.build/
+
+# Caption Studio runtime data
+.env
+.env.*
+!.env.example
+.studio/
+dist/
+prisma/*.db*

@@ -1,0 +1,13 @@
+.git
+.env
+.env.*
+node_modules
+**/node_modules
+.studio
+.captainhub
+.render-bundle
+dist
+prisma/*.db*
+**/__pycache__
+tests/clips
+tests/out
